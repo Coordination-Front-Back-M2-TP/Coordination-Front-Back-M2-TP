@@ -23,7 +23,9 @@ ENV NODE_ENV=production
 # Commit de l'image, renvoyé par /api/health : on voit ce qui tourne vraiment en production.
 ARG APP_VERSION=dev
 ENV APP_VERSION=$APP_VERSION
-RUN npm ci --omit=dev && npm cache clean --force
+# npm 10.9.x, livré avec node:22, embarque cross-spawn 7.0.6 (CVE-2026-137199, critique) ;
+# npm 11 ne l'embarque plus. npm reste utile au runtime (CMD npm start).
+RUN npm install -g npm@11.21.3 && npm ci --omit=dev && npm cache clean --force
 RUN node scripts/prisma.js generate
 COPY src ./src
 # COPY donne les fichiers à root sans droit pour les autres : node ne pourrait pas les lire.
